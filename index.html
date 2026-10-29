@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Door Access Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ───────── Login screen ───────── -->
+  <section id="login-screen" class="screen">
+    <div class="login-card">
+      <div class="brand">
+        <span class="brand-mark">⌘</span>
+        <h1>Door Access Console</h1>
+      </div>
+
+      <form id="login-form">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" />
+
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        <p id="login-error" class="error-text" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ───────── Main dashboard ───────── -->
+  <section id="app-screen" class="screen" hidden>
+    <header class="topbar">
+      <div class="brand brand-compact">
+        <span class="brand-mark">⌘</span>
+        <h1>Door Access Console</h1>
+      </div>
+
+      <div class="status-cluster">
+        <div class="status-pill" id="device-status">
+          <span class="dot"></span>
+          <span id="device-status-text">Checking…</span>
+        </div>
+        <span class="last-seen" id="last-seen"></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="unlock-btn" class="btn btn-brass">Unlock now</button>
+        <button id="signout-btn" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main class="dashboard-body">
+
+      <!-- Filters -->
+      <section class="panel filters-panel">
+        <div class="filter-group">
+          <span class="filter-label">Date range</span>
+          <input type="date" id="filter-start" class="date-input" />
+          <span class="filter-to">to</span>
+          <input type="date" id="filter-end" class="date-input" />
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group" id="filter-direction-chips">
+          <span class="filter-label">Direction</span>
+          <button class="chip active" data-value="All">All</button>
+          <button class="chip" data-value="entry">Entry</button>
+          <button class="chip" data-value="exit">Exit</button>
+        </div>
+        <div class="filter-group" id="filter-result-chips">
+          <span class="filter-label">Result</span>
+          <button class="chip active" data-value="All">All</button>
+          <button class="chip" data-value="granted">Granted</button>
+          <button class="chip" data-value="denied">Denied</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Tag</span>
+          <select id="filter-user" class="date-input"><option value="All">All</option></select>
+        </div>
+        <button id="filter-reset" class="btn btn-ghost btn-small filter-reset">Reset</button>
+      </section>
+
+      <!-- KPI row -->
+      <section class="kpi-row" id="kpi-row"></section>
+
+      <!-- Insights -->
+      <section class="panel insights-panel">
+        <div class="insights-head">Insights</div>
+        <div id="insights-list" class="insights-list"></div>
+      </section>
+
+      <div class="layout">
+        <!-- Live feed -->
+        <section class="panel feed-panel">
+          <div class="panel-head">
+            <h2>Access feed</h2>
+            <span class="eyebrow">Live</span>
+          </div>
+          <div id="feed-list" class="feed-list">
+            <p class="empty-state">No activity yet — scans will appear here in real time.</p>
+          </div>
+        </section>
+
+        <!-- Tag management -->
+        <aside class="panel tags-panel">
+          <div class="panel-head">
+            <h2>Authorized tags</h2>
+          </div>
+          <form id="add-tag-form" class="add-tag-form">
+            <input type="text" id="new-tag-uid" placeholder="Tag UID" required />
+            <input type="text" id="new-tag-name" placeholder="Name (e.g. Front door fob)" required />
+            <button type="submit" class="btn btn-brass btn-small">Add</button>
+          </form>
+          <div id="tags-list" class="tags-list">
+            <p class="empty-state">No tags yet.</p>
+          </div>
+
+          <div class="panel-head panel-head-secondary">
+            <h2>Unrecognized scans</h2>
+          </div>
+          <p class="hint">Tags that scanned but aren't authorized yet. Name one to grant access.</p>
+          <div id="unknown-list" class="tags-list"></div>
+        </aside>
+      </div>
+
+      <!-- Heatmap -->
+      <section class="panel heatmap-panel">
+        <div class="panel-head">
+          <h2>Activity heatmap</h2>
+          <span class="eyebrow">By hour &amp; weekday</span>
+        </div>
+        <div id="heatmap" class="heatmap"></div>
+      </section>
+
+    </main>
+  </section>
+
+  <!-- Lightbox for snapshot photos -->
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightbox-img" src="" alt="Access snapshot" />
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
