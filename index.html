@@ -43,6 +43,10 @@
           <span id="device-status-text">Checking…</span>
         </div>
         <span class="last-seen" id="last-seen"></span>
+        <div class="batt" id="battery" title="Battery">
+          <span class="batt-icon"><span class="batt-fill" id="batt-fill"></span></span>
+          <span class="batt-text" id="batt-text">Battery —</span>
+        </div>
       </div>
 
       <div class="topbar-actions">
@@ -91,14 +95,37 @@
       </section>
 
       <div class="layout">
-        <!-- Live feed -->
-        <section class="panel feed-panel">
+        <!-- Records -->
+        <section class="panel records-panel" id="records-panel">
           <div class="panel-head">
-            <h2>Access feed</h2>
+            <h2>Access records</h2>
             <span class="eyebrow">Live</span>
           </div>
-          <div id="feed-list" class="feed-list">
-            <p class="empty-state">No activity yet — scans will appear here in real time.</p>
+          <div id="slot-banner" class="slot-banner" hidden>
+            <span id="slot-banner-text"></span>
+            <button id="slot-clear" class="btn btn-ghost btn-small">Show all records</button>
+          </div>
+          <div class="table-wrap">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>UID</th>
+                  <th>Status</th>
+                  <th>Image</th>
+                  <th>Time of entry</th>
+                  <th>Time of exit</th>
+                  <th>Date</th>
+                  <th>Access</th>
+                </tr>
+              </thead>
+              <tbody id="records-body"></tbody>
+            </table>
+          </div>
+          <p id="records-empty" class="empty-state" hidden>No records to show — scans will appear here automatically.</p>
+          <div class="records-foot">
+            <span id="records-count" class="hint"></span>
+            <button id="records-more" class="btn btn-ghost btn-small" hidden>Show more</button>
           </div>
         </section>
 
@@ -124,13 +151,14 @@
         </aside>
       </div>
 
-      <!-- Heatmap -->
-      <section class="panel heatmap-panel">
+      <!-- Activity calendar (year -> month -> week -> hours) -->
+      <section class="panel calendar-panel" id="calendar-panel">
         <div class="panel-head">
-          <h2>Activity heatmap</h2>
-          <span class="eyebrow">By hour &amp; weekday</span>
+          <h2>Access activity calendar</h2>
+          <span class="eyebrow">Year · Month · Week · Hour</span>
         </div>
-        <div id="heatmap" class="heatmap"></div>
+        <div id="cal-nav" class="cal-nav"></div>
+        <div id="cal-body" class="cal-body"></div>
       </section>
 
     </main>
@@ -140,6 +168,8 @@
   <div id="lightbox" class="lightbox" hidden>
     <img id="lightbox-img" src="" alt="Access snapshot" />
   </div>
+
+  <div id="tip" class="tip" hidden></div>
 
   <script type="module" src="app.js"></script>
 </body>
