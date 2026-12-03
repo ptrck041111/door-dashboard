@@ -757,7 +757,6 @@ function renderWeeks() {
   }));
 }
 
-function hourLabel(hr) { return `${hr % 12 || 12}${hr < 12 ? "a" : "p"}`; }
 
 function renderHours() {
   const w = weeksOf(cal.year, cal.month)[cal.week];
@@ -771,7 +770,12 @@ function renderHours() {
   calBody.className = "cal-body cal-hours";
   const grid = h("div", { class: "hours-grid" });
   grid.append(h("div", { class: "hours-corner" }));
-  for (let hr = 0; hr < 24; hr++) grid.append(h("div", { class: "hours-head", text: hourLabel(hr) }));
+  for (let hr = 0; hr < 24; hr++) {
+    // "12 AM", "1 AM" ... "12 PM", "1 PM" ... "11 PM" (number above, AM/PM below so every column stays narrow)
+    grid.append(h("div", { class: "hours-head", title: fmtHour(hr) },
+      h("span", { class: "hh-num", text: String(hr % 12 || 12) }),
+      h("span", { class: "hh-ap", text: hr < 12 ? "AM" : "PM" })));
+  }
 
   rows.forEach(({ d, arr }) => {
     const dow = new Date(cal.year, cal.month, d).getDay();
