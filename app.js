@@ -207,11 +207,38 @@ function renderBattery(b, deviceOnline) {
 }
 
 // ───────── Photos (loaded only when their row scrolls into view, 3 at a time) ─────────
-const photoCache = {}; // photoId -> Promise<dataUrl>
-function loadPhoto(id) {
+// The camera sensor sends landscape photos (1280x1024) and the cameras are mounted on their side,
+// so each photo is turned here before it is shown. Clockwise degrees per reader; change them if you
+// ever remount a camera (0 = leave as is).
+const PHOTO_TURN = { entry: 90, exit: 270 };
+
+function turnImage(dataUrl, deg) {
+  return new Promise((resolve) => {
+    if (!deg) return resolve(dataUrl);
+    const img = new Image();
+    img.onload = () => {
+      // already upright (portrait) -> nothing to do, so a photo is never turned twice
+      if (deg % 180 !== 0 && img.naturalHeight > img.naturalWidth) return resolve(dataUrl);
+      const swap = deg % 180 !== 0;
+      const c = document.createElement("canvas");
+      c.width = swap ? img.naturalHeight : img.naturalWidth;
+      c.height = swap ? img.naturalWidth : img.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      resolve(c.toDataURL("image/jpeg", 0.9));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+const photoCache = {}; // photoId -> Promise<dataUrl> (already turned upright)
+function loadPhoto(id, deg) {
   if (!photoCache[id]) {
     photoCache[id] = api("getPhoto", { id })
-      .then((r) => "data:image/jpeg;base64," + r.base64)
+      .then((r) => turnImage("data:image/jpeg;base64," + r.base64, deg))
       .catch(() => { delete photoCache[id]; return ""; });
   }
   return photoCache[id];
@@ -224,7 +251,7 @@ function pumpPhotos() {
     const img = photoQueue.shift();
     if (!img.isConnected) continue;
     photoActive++;
-    loadPhoto(img.dataset.photo)
+    loadPhoto(img.dataset.photo, Number(img.dataset.turn) || 0)
       .then((src) => {
         if (src) { img.src = src; img.classList.remove("loading"); }
         else img.classList.add("failed");
@@ -356,7 +383,7 @@ function renderRecords(entries) {
     // image
     let imgCell;
     if (e.photoId) {
-      const img = h("img", { class: "rec-thumb loading", alt: "snapshot", "data-photo": e.photoId });
+      const img = h("img", { class: "rec-thumb loading", alt: "snapshot", "data-photo": e.photoId, "data-turn": PHOTO_TURN[e.reader] || 0 });
       img.addEventListener("click", () => img.src && openLightbox(img.src));
       if (photoObserver) photoObserver.observe(img); else { photoQueue.push(img); pumpPhotos(); }
       imgCell = img;

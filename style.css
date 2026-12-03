@@ -515,7 +515,7 @@ input {
 .rec-time { font-family: var(--font-mono); font-size: 0.78rem; }
 .rec-date { color: var(--text-muted); }
 .rec-thumb {
-  display: block; width: 56px; height: 42px; object-fit: cover;
+  display: block; width: 44px; height: 55px; object-fit: cover;   /* photos are portrait (4:5) */
   border-radius: 4px; background: var(--panel-2); cursor: zoom-in;
   border: 1px solid var(--line);
 }
